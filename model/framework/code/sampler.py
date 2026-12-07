@@ -39,7 +39,11 @@ class ChemblSampler(object):
             data = reply.json()
         except:
             return []
-        smiles = [d["molecule_structures"]["canonical_smiles"] for d in data["molecules"]]
+        smiles = [
+            d["molecule_structures"]["canonical_smiles"]
+            for d in data["molecules"]
+            if d.get("molecule_structures") and d["molecule_structures"].get("canonical_smiles")
+        ]  # ChEMBL returns some records without a structure (molecule_structures is None)
         smiles = list(set(smiles))
         return smiles
 
