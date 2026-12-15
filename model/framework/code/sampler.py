@@ -1,3 +1,5 @@
+import sys
+import time
 import requests
 from standardiser import standardise
 from rdkit import Chem
@@ -5,6 +7,31 @@ import urllib
 from rdkit import Chem
 from rdkit import DataStructs
 from rdkit.Chem import AllChem
+
+# The ChEMBL web service sometimes drops a connection, never answers, or returns a server error.
+# Retry each request a few times before giving up, so one network hiccup does not lose a whole run.
+ATTEMPTS = 8
+TIMEOUT = 60  # seconds per request
+PAUSE = 10    # seconds between attempts
+
+
+class ChemblUnavailable(RuntimeError):
+    pass
+
+
+def get(url):
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            r = requests.get(url, timeout=TIMEOUT)
+            if r.status_code < 500:
+                return r
+            error = f"HTTP {r.status_code}"
+        except (requests.Timeout, requests.ConnectionError) as e:
+            error = f"{type(e).__name__}: {e}"
+        if attempt == ATTEMPTS:
+            raise ChemblUnavailable(f"ChEMBL did not answer after {ATTEMPTS} attempts ({error})")
+        print(f"attempt {attempt}/{ATTEMPTS} failed ({error}); retrying in {PAUSE} s", file=sys.stderr)
+        time.sleep(PAUSE)
 
 def calculate_similarity(ref_mol, mol_list):
     ref_fp = AllChem.GetMorganFingerprint(ref_mol, 2)
@@ -30,11 +57,7 @@ class ChemblSampler(object):
     def _run_chembl_sampler(self, origin_smiles: str, similarity: float = 40):
         url_smiles = urllib.parse.quote(origin_smiles)
         url = f"https://www.ebi.ac.uk/chembl/api/data/similarity/{url_smiles}/{similarity}?format=json"
-        try:
-            reply = requests.get(url)
-        except requests.exceptions.Timeout:
-            print("ChEMBL seems to be down right now")
-            return []
+        reply = get(url)
         try:
             data = reply.json()
         except:
