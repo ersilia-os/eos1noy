@@ -37,7 +37,7 @@
     "License": "GPL-3.0-only",
     "Contributor": "GemmaTuron",
     "Incorporation Date": "2023-09-04",
-    "Last Packaging Date": "2026-12-07",
+    "Last Packaging Date": "2026-12-15",
     "Release": "v2.1.0",
     "S3": "https://ersilia-models-zipped.s3.eu-central-1.amazonaws.com/eos1noy.zip",
     "DockerHub": "https://hub.docker.com/r/ersiliaos/eos1noy",
@@ -48,10 +48,10 @@
     "Apptainer": "https://models-sif.s3.eu-north-1.amazonaws.com/eos1noy_v2.sif",
     "Model Size": 1.0,
     "Environment Size": 447.0,
-    "Image Size": 172.68,
-    "Computational Performance 1": 30.6,
-    "Computational Performance 2": 45.69,
-    "Computational Performance 3": 242.65,
+    "Image Size": 178.61,
+    "Computational Performance 1": 31.04,
+    "Computational Performance 2": 83.31,
+    "Computational Performance 3": 716.92,
     "Computational Performance 4": -1.0,
     "Computational Performance 5": -1.0
 }
