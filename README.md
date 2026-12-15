@@ -3,7 +3,7 @@
 Fetches compounds resembling a query structure from ChEMBL, calling the similarity endpoint of its web services rather than searching a local index. Everything above 40 per cent Tanimoto similarity is retrieved, standardised, re-ranked by Morgan fingerprint similarity and trimmed to the closest hundred, so unusual chemotypes return fewer neighbours. ChEMBL curates bioactivity abstracted from the medicinal chemistry literature, and the remote search follows the live database and needs network access. Neighbours are structurally similar, not necessarily active on the same targets.
 
 This model was incorporated on 2023-09-04.
-Last packaged on 2026-12-07.
+Last packaged on 2026-12-15.
 
 ## Information
 ### Identifiers
@@ -52,11 +52,11 @@ _10 of 100 columns are shown_
 ### Resource Consumption
 - **Model Size (Mb):** `1`
 - **Environment Size (Mb):** `447`
-- **Image Size (Mb):** `172.68`
+- **Image Size (Mb):** `178.61`
 
 **Computational Performance (seconds):**
-- 10 inputs: `30.6`
-- 100 inputs: `242.65`
+- 10 inputs: `31.04`
+- 100 inputs: `716.92`
 - 10000 inputs: `-1`
 
 ### References
