@@ -2,7 +2,13 @@
 import os
 import csv
 import sys
-from sampler import ChemblSampler
+from sampler import ChemblSampler, ChemblUnavailable
+
+# A molecule whose ChEMBL search still fails after all retries gets an empty row, so one bad query
+# does not lose the whole run. Several failures in a row, or too many overall, mean ChEMBL itself is
+# down: then the run stops with an error instead of writing empty rows.
+MAX_CONSECUTIVE_FAILURES = 3
+MAX_FAILED_FRACTION = 0.01
 
 
 # parse arguments
@@ -22,8 +28,20 @@ with open(input_file, "r") as f:
 # run model
 sampler = ChemblSampler()
 outputs = []
+consecutive = 0
+failed = 0
+max_failed = max(MAX_CONSECUTIVE_FAILURES, int(MAX_FAILED_FRACTION * len(smiles_list)))
 for smi in smiles_list:
-    o = sampler.sample(smi)
+    try:
+        o = sampler.sample(smi)
+        consecutive = 0
+    except ChemblUnavailable as e:
+        consecutive += 1
+        failed += 1
+        if consecutive >= MAX_CONSECUTIVE_FAILURES or failed > max_failed:
+            raise ChemblUnavailable(f"{failed} molecules failed ({consecutive} in a row); ChEMBL looks down: {e}")
+        print(f"no result for {smi}: {e}; writing an empty row", file=sys.stderr)
+        o = [None] * 100
     outputs += [o]
 
 # write output in a .csv file
